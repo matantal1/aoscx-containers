@@ -1,0 +1,27 @@
+# LibreSpeed speedtest-go settings for Aruba CX
+# Any key can be overridden with an env var: SPEEDTEST_<KEY>
+#   e.g. switch# env SPEEDTEST_LISTEN_PORT value 8181
+
+bind_address=""
+listen_port=8181
+url_base=""
+proxyprotocol_port=0
+
+# Must be non-zero: 0/0 makes the server query ipinfo.io at startup
+# (no timeout), which can hang on a network without internet access.
+server_lat=1
+server_lng=1
+ipinfo_api_key=""
+
+# Empty = use the web UI embedded in the binary (no asset files on disk)
+assets_path=""
+
+statistics_password="PASSWORD"
+redact_ip_addresses=true
+
+# No telemetry/result storage: the test only uses CPU + memory, never disk
+database_type="none"
+database_file=""
+
+enable_tls=false
+enable_http2=false

@@ -1,0 +1,23 @@
+# Built container images — published as GitHub Release assets instead
+*.tar
+*.img
+*.tar.gz
+
+# Local tool / editor settings
+.claude/
+.vscode/
+.idea/
+
+# Local-only reference material (not redistributed)
+*.docx
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Other container projects kept locally, not published
+/iperf-server/
+/wol-monitor/
+/wol-monitor;C/
