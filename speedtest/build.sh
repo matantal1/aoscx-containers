@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================
-# build.sh — Build the LibreSpeed (Go) Aruba CX container image
+# build.sh â€” Build the LibreSpeed (Go) Aruba CX container image
 #
-# Output: speedtest.tar — an UNCOMPRESSED docker-save format archive.
+# Output: speedtest.tar â€” an UNCOMPRESSED docker-save format archive.
 # This is the format the Aruba CX container manager loads
 # (see "Aruba CX Image Requirements" in DEPLOY.md).
 #
@@ -18,19 +18,19 @@
 set -e
 
 IMAGE_NAME="speedtest"
-IMAGE_TAG="2.0.0"
+IMAGE_TAG="2.1.0"
 SPEEDTEST_GO_VERSION="${SPEEDTEST_GO_VERSION:-v1.1.6}"
 OUTPUT_FILE="${IMAGE_NAME}.tar"
 
 echo "======================================================="
-echo "  LibreSpeed (Go) — Aruba CX ARM64 Container Build"
+echo "  LibreSpeed (Go) â€” Aruba CX ARM64 Container Build"
 echo "======================================================="
 
 # ------ Step 1+2: Build ARM64 image and export it as a docker-save tar ------
 # type=docker writes the same archive format as `docker save` (manifest.json +
 # OCI index) straight from the build, so it contains only this image.
 # oci-mediatypes=false: Docker v2 media types, matching images previously
-# deployed successfully (not confirmed as required — the switch's Docker 25
+# deployed successfully (not confirmed as required â€” the switch's Docker 25
 # also accepts OCI).
 # `docker save` from Docker Desktop's image store would also bundle provenance
 # referrer manifests attached to the image; --provenance/--sbom=false stops
@@ -64,7 +64,7 @@ files = {}
 for layer in man["Layers"]:
     for m in tarfile.open(fileobj=t.extractfile(layer)):
         files[m.name.lstrip("./")] = m
-# Exactly one image (arm64) — no buildx attestation / provenance referrer manifests
+# Exactly one image (arm64) â€” no buildx attestation / provenance referrer manifests
 idx = json.load(t.extractfile("index.json"))["manifests"]
 if len(json.load(t.extractfile("manifest.json"))) != 1 or len(idx) != 1:
     errors.append(f"archive lists {len(idx)} manifests, expected 1 (attestation/referrer entries present)")
@@ -83,7 +83,7 @@ if "aruba/start.sh" in files and not files["aruba/start.sh"].mode & 0o111:
 print(f"  arch={cfg.get('architecture')} layers={len(man['Layers'])} cmd={cfg['config'].get('Cmd')}")
 if errors:
     print("  ERROR: " + "; ".join(errors)); sys.exit(1)
-print("  OK — arm64, Docker v2 media types, /aruba/manifest.yml and executable /aruba/start.sh present.")
+print("  OK â€” arm64, Docker v2 media types, /aruba/manifest.yml and executable /aruba/start.sh present.")
 PY
 
 SIZE_MB=$(du -m "${OUTPUT_FILE}" | cut -f1)
