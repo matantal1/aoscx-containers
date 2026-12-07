@@ -17,10 +17,22 @@ Pre-built images are on the
 
 ## Quick start
 
-1. **Get the image:** download `speedtest.tar` from Releases, or build it with
-   `cd speedtest && ./build.sh`.
-2. **Serve it over HTTP** with the [HPEN image server](HPEN-image-server/README.md).
-3. **Configure the switch** with the
+The switch only accepts plain `http://` image URLs, so it **can't pull directly
+from GitHub**, which is HTTPS-only. Host the image on any machine the switch can
+reach:
+
+1. **Download and serve the image.** No clone or build is needed:
+
+   ```bash
+   mkdir speedtest-image && cd speedtest-image
+   curl -LO https://github.com/matantal1/aoscx-containers/releases/latest/download/speedtest.tar
+   docker run -d --name speedtest-image-server -p 8000:80 \
+       -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine     # or: python3 -m http.server 8000
+   ```
+
+   For a permanent server, use the [HPEN image server](HPEN-image-server/README.md),
+   or build the image yourself with `cd speedtest && ./build.sh`.
+2. **Configure the switch** with the
    [recommended config](speedtest/README.md#switch-configuration-recommended):
 
    ```
@@ -34,7 +46,7 @@ Pre-built images are on the
        enable
    ```
 
-4. **Browse to** `http://<SWITCH-IP>:8181/`.
+3. **Browse to** `http://<SWITCH-IP>:8181/`.
 
 > **Speedtest is mainly for download speed checks** from clients to the switch.
 > Upload is capped at about **50 Mbps** by the switch's default CoPP policy and

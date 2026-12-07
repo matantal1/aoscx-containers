@@ -13,7 +13,7 @@ download and upload results between their device and the switch.
 |---|---|
 | Application | [LibreSpeed](https://github.com/librespeed/speedtest) web UI + [speedtest-go](https://github.com/librespeed/speedtest-go) backend `v1.1.6` |
 | License | LGPL-3.0 (upstream LibreSpeed). This repo only packages it. See [Third-party software](#third-party-software) |
-| Image | `speedtest:2.0.0`, `linux/arm64`, single layer, **~11 MiB** |
+| Image | `speedtest:2.1.0`, `linux/arm64`, single layer, **~11 MiB** |
 | Port | `8181/tcp` |
 | Tested on | Aruba CX 6300 running the **AOS-CX 10.16** branch (switch Docker 25.0.2), VRF `default` |
 | Pre-built image | [Releases](https://github.com/matantal1/aoscx-containers/releases) → `speedtest.tar` |
@@ -36,24 +36,30 @@ client's path: cabling, access port, and the links up to that switch.
 > **require changing the CoPP policy**. See the
 > [upload notice](#notice-upload-test-and-copp).
 
-**1. Download the image.** On any Docker host the switch can reach:
+> **Why not pull straight from GitHub?** The switch only accepts plain `http://`
+> image URLs. GitHub release downloads are HTTPS-only with redirects, and the
+> switch rejects them as `invalid URL`. The image must be hosted on a local HTTP
+> server the switch can reach. The steps below are the fastest way to do that.
+
+**1. Download the image and serve it over HTTP.** On any machine with Docker
+that the switch can reach, without cloning or building:
 
 ```bash
-git clone https://github.com/matantal1/aoscx-containers.git && cd aoscx-containers
-curl -L -o speedtest/speedtest.tar \
-    https://github.com/matantal1/aoscx-containers/releases/download/v1.0.0/speedtest.tar
+mkdir speedtest-image && cd speedtest-image
+curl -LO https://github.com/matantal1/aoscx-containers/releases/latest/download/speedtest.tar
+docker run -d --name speedtest-image-server -p 8000:80 \
+    -v "$PWD:/usr/share/nginx/html:ro" nginx:alpine
 ```
 
-**2. Serve it over HTTP** with the [HPEN image server](../HPEN-image-server/README.md):
+Without Docker, run `python3 -m http.server 8000` in the same folder instead.
+Check the server with `curl -I http://<HOST-IP>:8000/speedtest.tar` and expect
+`200 OK`.
 
-```bash
-docker build -t hpen-image-server HPEN-image-server
-docker run -d --name hpen-image-server --restart unless-stopped \
-    -p 8000:8000 -v "$PWD/speedtest:/srv/images:ro" hpen-image-server
-curl -I http://<HOST-IP>:8000/speedtest.tar      # expect 200 OK
-```
+For a permanent image server with directory listing and no-cache headers, use
+the [HPEN image server](../HPEN-image-server/README.md) from a clone of this
+repository instead.
 
-**3. Configure the switch:**
+**2. Configure the switch:**
 
 ```
 switch(config)# container speedtest
@@ -70,7 +76,7 @@ switch# show container speedtest          ! wait for: Container status : operati
 
 Answer `y` to the `allow-unsigned` prompt.
 
-**4. Run a test:** open `http://<SWITCH-IP>:8181/` and click **Start**.
+**3. Run a test:** open `http://<SWITCH-IP>:8181/` and click **Start**.
 
 When you're done, disable it with `no enable`. If the container doesn't
 come up, see [DEPLOY.md → Troubleshooting](DEPLOY.md#troubleshooting).
@@ -164,7 +170,7 @@ switch# show container speedtest      ! Container status: operational
                                       ! Image status    : allowed without signature
 ```
 
-`http://<SWITCH-IP>:8181/` uses the classic UI; add `?design=new` for the modern UI.
+`http://<SWITCH-IP>:8181/` opens the classic UI, titled **LibreSpeed on CX**. Add `?design=new` for the modern UI.
 
 ### Why these values
 

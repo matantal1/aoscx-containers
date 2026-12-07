@@ -54,7 +54,7 @@ automatically (step 3/4) and fails the build if any is missing.
 ```yaml
 manifest_version: '1'
 metadata:
-  version: '2.0.0'          # shown as "Image version" in show container
+  version: '2.1.0'          # shown as "Image version" in show container
   name: speedtest
   description: LibreSpeed (Go) network speed test for Aruba CX switches
   exec: /aruba/start.sh     # endpoint the container manager executes
@@ -75,7 +75,7 @@ The image `CMD` is also `/aruba/start.sh`, so it runs the same way under plain
 
 ```
 speedtest.tar
-├── manifest.json        # docker-save manifest: Config, RepoTags [speedtest:2.0.0], 1 Layer
+├── manifest.json        # docker-save manifest: Config, RepoTags [speedtest:2.1.0], 1 Layer
 ├── index.json           # OCI index: exactly 1 manifest, mediaType application/vnd.docker.distribution.manifest.v2+json
 ├── oci-layout
 └── blobs/sha256/        # 3 blobs: image manifest, config (arm64), 1 layer
@@ -328,6 +328,7 @@ high permanent value weakens the switch's protection against CPU floods.
 | Download slower than expected | Client side (Wi-Fi, VM, browser), or the client's path to the switch | Test from a wired client to set a baseline, then compare |
 | Container won't start | Check `show container speedtest logs` | Usually a missing port mapping or wrong image URL |
 | `acquire failed` / stuck in `acquiring` | Switch can't fetch or load the image | `ping <BUILD-SERVER-IP> vrf default`, make sure the URL ends in `.tar` (uncompressed), and check the server is still running |
+| `Failure to configure image location: Invalid URL` with a GitHub URL | The switch accepts plain `http://` URLs only; GitHub release links are HTTPS with redirects | Download the `.tar` and host it on a local HTTP server (see the [TL;DR](README.md#tldr)) |
 | `acquire failed` + `Image status: unpack failed`; log shows `Response from image load \| Response:` (empty) and `Failed to load Docker image ... image name is not found` | The image downloaded, but the switch's internal Docker service couldn't load it | Reboot the switch (recommended) or restart its Docker service as a workaround. See [Switch-side Docker problems](#switch-side-docker-problems) |
 | `deploy failed`: `failed to configure network isolation for VRF '<vrf>'`; log shows `Failed to apply container-mgmt iptables rules. retval = 256` | The switch couldn't apply its container network rules | Reboot the switch. See [Switch-side Docker problems](#switch-side-docker-problems) |
 | `Manifest status: error` | `/aruba/manifest.yml` missing or `exec` target missing | Rebuild with `build.sh`; its verification step catches this before deployment |
@@ -358,7 +359,7 @@ log shows an empty `Response from image load`.
   ```
 
   Then re-trigger the download. On success, the log shows
-  `Response from image load | Response: Image loaded; refs: speedtest:2.0.0`.
+  `Response from image load | Response: Image loaded; refs: speedtest:2.1.0`.
 
 **2. Deploy fails: `failed to configure network isolation for VRF '<vrf>'`.**
 The log shows `Failed to apply container-mgmt iptables rules. retval = 256`. The
